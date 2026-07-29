@@ -1,0 +1,2 @@
+CREATE SCHEMA review_intelligence_raw;
+CREATE SCHEMA review_intelligence_ai;
