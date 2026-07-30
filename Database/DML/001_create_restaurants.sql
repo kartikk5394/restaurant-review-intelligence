@@ -1,10 +1,11 @@
-create table review_intelligence_raw.restaurants
+create table review_intelligence_stage.restaurants
 (
 restaurant_id integer PRIMARY KEY,
+restaurant_source_id text,
 restaurant_name text,
 category text,
 preference text,
-address text,
+restaurant_address text,
 city text,
 owner_name text,
 opening_hours text,

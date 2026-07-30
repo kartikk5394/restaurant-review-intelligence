@@ -1,7 +1,7 @@
 create table review_intelligence_raw.reviews (
   review_id integer primary key,
-  restaurant_id integer,
-  platform_id integer,
+  source_restaurant_id integer,
+  source_platform_id integer,
   review_title text,
   review_text text,
   review_date timestamp,
@@ -11,4 +11,4 @@ create table review_intelligence_raw.reviews (
   review_language text,
   created_at timestamp,
   updated_at timestamp
-)
+);
