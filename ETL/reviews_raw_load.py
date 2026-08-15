@@ -5,6 +5,11 @@ import pandas as pd
 import psycopg2
 from sqlalchemy import create_engine
 
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 #### Google Reviews Loading ###
 
 file_path = "Data/Raw/spice_star_google_reviews_665.csv"
@@ -84,13 +89,22 @@ def extract_title(google_rv_df):
 
     return google_rv_df
 
+# Check for duplicate review_id's
 def duplicate_record_check(google_rv_df):
     if google_rv_df["review_id"].duplicated().any():
         raise ValueError("Duplicate review_id found in source data.")
 
     return google_rv_df
 
+# Convert blanks to NULL
+def Blank_to_NULL(google_rv_df):
+    google_rv_df = google_rv_df.astype(object).where(
+    pd.notnull(google_rv_df),
+    None)
 
+    return google_rv_df
+
+# Fix the column sequence to align with DB columns
 def column_sequence(google_rv_df):
     column_order = [
     "review_id",
@@ -123,12 +137,85 @@ def extract_google_reviews(file_path):
 
     google_reviews = column_sequence(google_reviews)
 
+    google_reviews = Blank_to_NULL(google_reviews)
 
     return google_reviews
 
 google_reviews = extract_google_reviews(file_path)
 
+
+# DB connection and INSERT
+def connect_postgres():
+
+    connection = psycopg2.connect(
+        host=os.getenv("DB_HOST"),
+        port=os.getenv("DB_PORT"),
+        database=os.getenv("DB_NAME"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD")
+    )
+
+    return connection
+
+def load_google_reviews(google_rv_df):
+
+    connection = connect_postgres()
+    cursor = connection.cursor()
+
+    insert_query = """
+        INSERT INTO review_intelligence_raw.reviews_raw_data (
+            review_id,
+            source_restaurant_id,
+            source_platform_id,
+            review_title,
+            review_text,
+            review_date,
+            rating_original,
+            rating_scale,
+            review_URL,
+            review_language
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+
+        ON CONFLICT (review_id)
+        DO NOTHING;
+        """
+
+    for _, row in google_rv_df.iterrows():
+
+        cursor.execute(
+            insert_query,
+            (
+                row["review_id"],
+                row["source_restaurant_id"],
+                row["source_platform_id"],
+                row["review_title"],
+                row["review_text"],
+                row["review_date"],
+                row["rating_original"],
+                row["rating_scale"],
+                row["review_URL"],
+                row["review_language"]
+            )
+        )
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    print("Google reviews load completed successfully.")
+# DB connection and INSERT complete
+
+# Trigger DB raw table load
+load_google_reviews(google_reviews)
+
+#### Google Reviews Loading Complete###
+
+
+
+
 #print(google_reviews.dtypes)
-print(google_reviews.head(10))
+#print(google_reviews.head(10))
 #print(google_reviews.shape)
 #print(google_reviews.columns.tolist())
