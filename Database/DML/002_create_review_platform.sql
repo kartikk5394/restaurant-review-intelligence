@@ -1,6 +1,6 @@
-create table review_intelligence_stage.review_platform
+create table review_intelligence_stage.review_platform_mapping
 (
-platform_id integer PRIMARY KEY,
+platform_id text PRIMARY KEY,
 platform_source_id text,
   platform_name text,
   platform_type text,

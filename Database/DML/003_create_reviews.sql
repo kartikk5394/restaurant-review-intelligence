@@ -1,7 +1,9 @@
-create table review_intelligence_raw.reviews (
-  review_id integer primary key,
-  source_restaurant_id integer,
-  source_platform_id integer,
+--drop table review_intelligence_raw.reviews_raw_data
+
+create table review_intelligence_raw.reviews_raw_data (
+  review_id text primary key,
+  source_restaurant_id text,
+  source_platform_id text,
   review_title text,
   review_text text,
   review_date timestamp,
@@ -9,6 +11,6 @@ create table review_intelligence_raw.reviews (
   rating_scale integer,
   review_URL text,
   review_language text,
-  created_at timestamp,
-  updated_at timestamp
+  created_at timestamp WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
