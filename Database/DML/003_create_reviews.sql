@@ -12,5 +12,6 @@ create table review_intelligence_raw.reviews_raw_data (
   review_URL text,
   review_language text,
   created_at timestamp WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-  updated_at timestamp WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+  updated_at timestamp WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  source_engagement_count integer
 );

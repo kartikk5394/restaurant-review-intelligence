@@ -1,7 +1,7 @@
 create table review_intelligence_stage.restaurants_mapping
 (
 restaurant_id text PRIMARY KEY,
-restaurant_source_id text,
+restaurant_source_id text PRIMARY KEY,
 restaurant_name text,
 category text,
 preference text,
